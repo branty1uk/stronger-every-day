@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stronger Every Day">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Stronger Every Day</title>
+<style>
+:root{--green:#173d37;--mint:#dff2e9;--accent:#23845f;--ink:#172522;--muted:#60716b;--line:#dce6e1;--bg:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+header small{letter-spacing:.1em;font-weight:700;color:#c9e6d8}h1{font-size:27px;line-height:1.15;margin:8px 0}header p{margin:0;color:#d8e9e2}
+main{max-width:720px;margin:auto;padding:16px 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #173d3708}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.stat{background:#ffffff16;border-radius:12px;padding:10px}.stat b{display:block;font-size:21px}.stat span{font-size:12px;color:#d8e9e2}
+h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.timer{text-align:center;background:#f0f6f2;border-radius:14px;padding:16px;margin:12px 0}.clock{font-size:42px;font-weight:750;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:12px;background:var(--accent);color:white;font-weight:700;padding:12px 16px;font-size:15px;cursor:pointer}button.secondary{background:#e8efeb;color:var(--green)}button:disabled{opacity:.45}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.progress{height:8px;background:#e7eeea;border-radius:20px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:#fff}.exercise label{display:flex;gap:10px;align-items:flex-start;font-weight:700}.exercise input{width:20px;height:20px;accent-color:var(--accent);margin:1px 0 0}.exercise p{margin:7px 0 0 30px;color:var(--muted);font-size:14px}.tag{font-size:12px;color:var(--muted);font-weight:500}
+.days{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.day{background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left}.day.active{border:2px solid var(--accent);background:#f0f7f3}
+input[type=number]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:8px 0}
+.warning{background:#fff6e8;border:1px solid #f0d9ad;border-radius:14px;padding:13px;font-size:14px}.warning strong{display:block;margin-bottom:5px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:600px){main{padding-top:22px}.days{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <small>YOUR PERSONAL MORNING FITNESS</small>
+  <h1>Stronger Every Day</h1>
+  <p>Simple movement. Steady progress. One morning at a time.</p>
+  <div class="stats">
+    <div class="stat"><b>55</b><span>Age</span></div>
+    <div class="stat"><b>196 cm</b><span>Height</span></div>
+    <div class="stat"><b id="headerWeight">120 kg</b><span>Latest weight</span></div>
+  </div>
+</header>
+<main>
+<section class="panel">
+ <div class="row"><h2>Today's 15-minute session</h2><span class="muted" id="count">0 / 7 done</span></div>
+ <div class="progress"><div id="progress"></div></div>
+ <div class="timer">
+  <div class="muted">SESSION TIMER · NOT A HEART-RATE MONITOR</div>
+  <div class="clock" id="clock">15:00</div>
+  <div class="muted" id="timerStatus">Ready when you are</div>
+  <div class="actions" style="margin-top:12px">
+   <button id="start">Start</button><button class="secondary" id="pause">Pause</button><button class="secondary" id="reset">Reset</button>
+  </div>
+ </div>
+ <p class="muted">Tick each movement when finished. Time allocations include rests and transitions; move at a comfortable pace.</p>
+ <div id="exercises"></div>
+</section>
+<section class="panel">
+ <h2>Weekly plan</h2><div class="days" id="days"></div>
+ <p class="muted" id="dayNote">Choose a day to see its focus.</p>
+</section>
+<section class="panel">
+ <h2>Weight tracker</h2>
+ <div class="row"><div><div class="muted">LATEST SAVED WEIGHT</div><strong style="font-size:28px" id="weightDisplay">120.0 kg</strong></div><div style="text-align:right"><div class="muted">FIRST MILESTONE</div><strong style="font-size:24px;color:var(--accent)">114 kg</strong></div></div>
+ <label for="weightInput" class="muted">Enter a new weight (kg)</label><input id="weightInput" type="number" min="30" max="300" step=".1" placeholder="e.g. 119.5">
+ <button id="saveWeight">Save weight</button><p class="muted" id="weightMessage" aria-live="polite"></p>
+ <div id="weightHistory" class="muted"></div>
+</section>
+<section class="panel">
+ <h2>Workout history</h2><div id="history" class="muted">No completed sessions recorded yet.</div>
+</section>
+<section class="panel">
+ <h2>Safety reminders</h2>
+ <div class="warning"><strong>Follow your GP and cardiologist's individual instructions.</strong>
+ Your prescribed ceiling is 120 bpm, not a target. Bisoprolol and amiodarone can alter heart-rate response; use the monitoring method your clinical team recommended and do not rely on this app or a watch alone. Do not exercise to the point of breathlessness or strain. Stop for chest pain, dizziness, unusual breathlessness or concerning palpitations; seek urgent medical help for severe or persistent symptoms.
+ </div>
+ <p class="muted">Keep movements controlled, avoid breath-holding, forceful twisting and deep bending. Use stable support. Dabigatran increases bleeding risk: avoid fall-risk activities and seek urgent medical assessment after a head injury, even if you feel well. Follow your hospital's instructions around cardioversion.</p>
+ <p class="muted">This app is an organiser, not a medical device or a personalised medical prescription. The listed movements and intensity must remain within the plan your clinicians cleared. If a movement has not been individually approved, check before doing it.</p>
+</section>
+<footer>Your entries are saved on this device in this browser. They are not backed up to a medical record.</footer>
+</main>
+<script>
+const exercises=[
+ ["Gentle marching","Warm-up","3 min","March gently on the spot. Keep your back comfortable and move your arms naturally."],
+ ["Chair sit-to-stands","Legs","2 min","Use a sturdy chair. Stand and sit slowly, using your hands for support if needed. Start with a few comfortable repetitions."],
+ ["Wall push-ups","Chest and arms","2 min","Place hands on a wall and gently bend and straighten your elbows. Keep the effort easy; breathe normally."],
+ ["Calf raises","Lower legs","2 min","Hold a sturdy chair. Rise onto your toes and lower slowly, without bouncing."],
+ ["Standing side leg raises","Hips and balance","2 min","Hold a stable support and move one leg a short distance sideways. Keep your trunk still and alternate."],
+ ["Shoulder blade squeezes","Upper back","2 min","Gently draw shoulder blades together, then relax. Do not arch your lower back."],
+ ["Cool-down","Recovery","2 min","Walk gently or sit comfortably. Let breathing settle naturally."]
+];
+const schedule=[["Monday","Strength","Gentle strength session"],["Tuesday","Mobility","Easy walking, gentle marching and comfortable shoulder/hip movement"],["Wednesday","Strength","Gentle strength session"],["Thursday","Mobility","Easy walking, gentle marching and comfortable shoulder/hip movement"],["Friday","Strength","Gentle strength session"],["Saturday","Walking","Comfortable, clinician-approved walking"],["Sunday","Recovery","Rest or gentle movement"]];
+
+let checks=JSON.parse(localStorage.getItem("checks")||"[]");
+let weight=Number(localStorage.getItem("weight")||120);
+let weights=JSON.parse(localStorage.getItem("weights")||"[]");
+let history=JSON.parse(localStorage.getItem("history")||"[]");
+let selectedDay="Monday", seconds=900, interval=null;
+const $=id=>document.getElementById(id);
+function renderExercises(){
+ $("exercises").innerHTML=exercises.map((e,i)=>`<div class="exercise"><label><input type="checkbox" data-i="${i}" ${checks.includes(i)?"checked":""}><span>${i+1}. ${e[0]}<br><span class="tag">${e[1]} · ${e[2]}</span></span></label><p>${e[3]}</p></div>`).join("");
+ document.querySelectorAll("[data-i]").forEach(el=>el.addEventListener("change",()=>{const i=Number(el.dataset.i);checks=el.checked?[...checks,i]:checks.filter(x=>x!==i);localStorage.setItem("checks",JSON.stringify(checks));updateProgress();}));
+ updateProgress();
+}
+function updateProgress(){$("count").textContent=`${checks.length} / 7 done`;$("progress").style.width=(checks.length/7*100)+"%";}
+function renderDays(){$("days").innerHTML=schedule.map(d=>`<button class="day ${selectedDay===d[0]?"active":""}" data-day="${d[0]}"><strong>${d[0]}</strong><br><span class="tag">${d[1]}</span></button>`).join("");document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedDay=b.dataset.day;renderDays();$("dayNote").textContent=schedule.find(d=>d[0]===selectedDay)[2];}));$("dayNote").textContent=schedule.find(d=>d[0]===selectedDay)[2];}
+function showClock(){$("clock").textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;}
+$("start").onclick=()=>{if(interval||seconds===0)return;$("timerStatus").textContent="Timer running";interval=setInterval(()=>{seconds=Math.max(0,seconds-1);showClock();if(seconds===0){clearInterval(interval);interval=null;$("timerStatus").textContent="Timer complete — cool down and recover."; }},1000);};
+$("pause").onclick=()=>{if(interval){clearInterval(interval);interval=null;$("timerStatus").textContent="Paused";}};
+$("reset").onclick=()=>{if(interval)clearInterval(interval);interval=null;seconds=900;showClock();$("timerStatus").textContent="Ready when you are";checks=[];localStorage.setItem("checks","[]");renderExercises();};
+function renderWeight(){$("weightDisplay").textContent=weight.toFixed(1)+" kg";$("headerWeight").textContent=weight.toFixed(1)+" kg";$("weightHistory").innerHTML=weights.length?"Recent entries: "+weights.slice(-5).reverse().map(w=>`${w.value.toFixed(1)} kg (${w.date})`).join(" · "):"";}
+$("saveWeight").onclick=()=>{const v=Number($("weightInput").value);if(!v||v<30||v>300){$("weightMessage").textContent="Please enter a valid weight in kg.";return;}weight=v;weights.push({value:v,date:new Date().toLocaleDateString()});localStorage.setItem("weight",String(weight));localStorage.setItem("weights",JSON.stringify(weights));$("weightInput").value="";$("weightMessage").textContent="Weight saved on this device.";renderWeight();};
+function renderHistory(){$("history").innerHTML=history.length?history.slice(-10).reverse().map(h=>`${h.date} — ${h.day} session`).join("<br>"):"No completed sessions recorded yet.";}
+$("count").title="Tick off movements as you complete them.";
+$("exercises").addEventListener("change",()=>{if(checks.length===7){history.push({date:new Date().toLocaleDateString(),day:selectedDay});localStorage.setItem("history",JSON.stringify(history));renderHistory();}});
+renderExercises();renderDays();renderWeight();renderHistory();showClock();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
